@@ -16,6 +16,7 @@
 #include "led.h"
 
 static const uint32_t SD_CHECK_INTERVAL_MS = 1000;
+static const uint8_t  MAX_MIDI_PER_LOOP    = 64;
 
 static RouterConfig routerConfig;
 static uint32_t sdCheckTimer = 0;
@@ -32,8 +33,10 @@ void setup() {
 }
 
 void loop() {
-    // --- MIDI Processing: drain all pending messages ---
-    while (usbMIDI.read()) {
+    // --- MIDI Processing: drain pending messages (capped to keep SD/LED responsive) ---
+    uint8_t drained = 0;
+    while (drained < MAX_MIDI_PER_LOOP && usbMIDI.read()) {
+        drained++;
         if (!routerConfig.valid) continue;
 
         uint8_t type    = usbMIDI.getType();
@@ -70,6 +73,10 @@ void checkSDCardReload() {
         // Card just inserted — reload config (loadConfig calls SD.begin internally)
         ConfigStatus status = loadConfig(routerConfig);
         setLEDState(status);
+    } else if (sdWasPresent && !present) {
+        // Card just removed — stop routing and signal the error state
+        routerConfig.valid = false;
+        setLEDState(CONFIG_NO_CARD);
     }
 
     sdWasPresent = present;
