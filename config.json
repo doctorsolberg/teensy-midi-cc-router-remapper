@@ -19,8 +19,7 @@
     "  NOTE: Switch CCs are CONSUMED — they are never routed or passed through.",
     "        CC value 0 (button release) is also consumed but does not switch.",
     "        Active table always resets to table_0 on config reload.",
-    "  Tables must be numbered contiguously starting from table_0.",
-    "  Legacy 'routes' key is supported as a single-table fallback (no switching)."
+    "  Tables must be numbered contiguously starting from table_0."
   ],
 
   "cable_0": {

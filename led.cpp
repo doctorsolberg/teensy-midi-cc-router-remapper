@@ -33,6 +33,8 @@ void setLEDState(ConfigStatus status) {
             ledMode = LED_FAST_BLINK;
             ledTimer = millis();
             break;
+        default:
+            break;
     }
 }
 
